@@ -150,6 +150,39 @@ object Script {
         is JsonObject -> element.entries.associateTo(LinkedHashMap()) { it.key to fromJson(it.value) }
     }
 
+    private val urlParts = Regex("^(?:([a-zA-Z][a-zA-Z0-9+.-]*):)?(?://([^/?#]*))?([^?#]*)(?:\\?([^#]*))?(?:#(.*))?$", RegexOption.DOT_MATCHES_ALL)
+
+    /** {scheme, host, port, path, query, hash}; query as an object, a repeated key as a list. */
+    private fun parseUrl(link: String): Map<String, Any?> {
+        val m = urlParts.find(link.trim())!!.groupValues
+        val authority = m[2].substringAfterLast('@')
+        // [::1]:8080 – the port is after the bracket of an IPv6 address.
+        val portAt = authority.lastIndexOf(':').takeIf { it > authority.lastIndexOf(']') } ?: -1
+        val host = if (portAt >= 0) authority.substring(0, portAt) else authority
+        val port = if (portAt >= 0) authority.substring(portAt + 1).toIntOrNull()?.toDouble() else null
+        val query = LinkedHashMap<String, Any?>()
+        for (pair in m[4].split('&')) {
+            if (pair.isEmpty()) continue
+            val key = decode(pair.substringBefore('='))
+            val value = if ('=' in pair) decode(pair.substringAfter('=')) else ""
+            query[key] = when (val old = query[key]) {
+                null -> value
+                is MutableList<*> -> @Suppress("UNCHECKED_CAST") (old as MutableList<Any?>).apply { add(value) }
+                else -> mutableListOf(old, value)
+            }
+        }
+        return linkedMapOf(
+            "scheme" to m[1].lowercase(), "host" to host.lowercase(), "port" to port,
+            "path" to m[3], "query" to query, "hash" to m[5],
+        )
+    }
+
+    private fun decode(text: String): String = try {
+        java.net.URLDecoder.decode(text, "UTF-8")
+    } catch (e: IllegalArgumentException) {
+        text
+    }
+
     /** A text holding a JSON list / object (an output of another block) as that list / object. */
     private fun structured(value: Any?): Any? {
         if (value !is String) return value
@@ -281,7 +314,10 @@ object Script {
                             when (val next = code[pos + 1]) {
                                 'n' -> '\n'
                                 't' -> '\t'
-                                else -> next
+                                'r' -> '\r'
+                                '\\', '"', '\'' -> next
+                                // Unknown escapes stay as written, so "\d" and "\." reach a regex intact.
+                                else -> "\\$next"
                             }
                         )
                         pos += 2
@@ -1171,6 +1207,28 @@ object Script {
                     regex(str(1)).find(str(0))?.let { it.groupValues.getOrNull(1) ?: it.value }
                 }
                 "matches", "odpovida", "odpovídá" -> need(2..2).let { regex(str(1)).containsMatchIn(str(0)) }
+                // Groups of the first match ([] when nothing matches, the whole match when the regex has no group).
+                "groups", "skupiny" -> {
+                    need(2..2)
+                    regex(str(1)).find(str(0))
+                        ?.let { if (it.groupValues.size > 1) it.groupValues.drop(1) else listOf(it.value) }
+                        .orEmpty().toMutableList<Any?>()
+                }
+                // Every match: its first group, or the whole match like match().
+                "match_all", "vsechny_shody", "všechny_shody" -> {
+                    need(2..2)
+                    regex(str(1)).findAll(str(0)).map { it.groupValues.getOrNull(1) ?: it.value }.toMutableList<Any?>()
+                }
+                // $1, $2 … in the replacement are the groups.
+                "replace_regex", "nahrad_regex", "nahraď_regex" -> need(3..3).let {
+                    val pattern = regex(str(1))
+                    try {
+                        pattern.replace(str(0), str(2))
+                    } catch (e: Exception) {
+                        fail(tr("%s: neplatná náhrada (skupina se píše \$1)", name))
+                    }
+                }
+                "url", "odkaz" -> need(1..1).let { parseUrl(str(0)) }
                 // Versions: "2.10" is newer than "2.9", a leading "v" is ignored.
                 "newer_version", "novejsi_verze" -> need(2..2).let { Versions.isNewer(str(0), str(1)) }
                 "version_compare", "porovnej_verze" -> need(2..2).let { Integer.signum(Versions.compare(str(0), str(1))).toDouble() }

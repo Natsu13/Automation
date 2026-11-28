@@ -112,7 +112,7 @@ One step per line, indented by 4 spaces inside `if` / `for` / `while` / groups.
 
 ### Values (block parameters)
 
-- Text: `"Hello\n"` (`\n` new line, `\"` quote, `\\` backslash), numbers bare: `5`, `2.5`.
+- Text: `"Hello\n"` (`\n` new line, `\"` quote, `\\` backslash; other escapes like `\d` stay as written, ready for a regex), numbers bare: `5`, `2.5`.
 - Join with `&`: `"Battery " & event("battery") & " %"`.
 - Built-in values: `input` (the started-with text), `trigger` (how it was started), `clipboard`, `date()`
   (current date and time).
@@ -238,6 +238,9 @@ Functions – text
 • split(text, separator), join(list, separator)
 • substr(text, from, length), find(text, what)
 • match(text, regex), matches(text, regex)
+• groups(text, regex) → list of groups, match_all(text, regex) → every match
+• replace_regex(text, regex, replacement) – groups as $1
+• url(link) → {scheme, host, port, path, query, hash}, query as an object
 • newer_version("v2.10", "2.9") → true, version_compare(a, b) → -1 / 0 / 1
 
 Functions – numbers
@@ -1714,6 +1717,9 @@ Functions – text
 • split(text, separator), join(list, separator)
 • substr(text, from, length), find(text, what)
 • match(text, regex), matches(text, regex)
+• groups(text, regex) → list of groups, match_all(text, regex) → every match
+• replace_regex(text, regex, replacement) – groups as $1
+• url(link) → {scheme, host, port, path, query, hash}, query as an object
 • newer_version("v2.10", "2.9") → true, version_compare(a, b) → -1 / 0 / 1
 
 Functions – numbers

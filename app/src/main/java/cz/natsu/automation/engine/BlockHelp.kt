@@ -534,6 +534,9 @@ object BlockHelp {
         • split(text, oddelovac), join(seznam, oddelovac)
         • substr(text, od, delka), find(text, co)
         • match(text, regex), matches(text, regex)
+        • groups(text, regex) → seznam skupin, match_all(text, regex) → všechny shody
+        • replace_regex(text, regex, nahrada) – skupiny jako $1
+        • url(odkaz) → {scheme, host, port, path, query, hash}, query jako objekt
         • newer_version("v2.10", "2.9") → true, version_compare(a, b) → -1 / 0 / 1
 
         Funkce – čísla
