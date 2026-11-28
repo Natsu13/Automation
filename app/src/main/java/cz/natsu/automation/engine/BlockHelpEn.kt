@@ -539,6 +539,9 @@ internal object BlockHelpEn {
             • split(text, separator), join(list, separator)
             • substr(text, from, length), find(text, what)
             • match(text, regex), matches(text, regex)
+            • groups(text, regex) → list of groups, match_all(text, regex) → every match
+            • replace_regex(text, regex, replacement) – groups as $1
+            • url(link) → {scheme, host, port, path, query, hash}, query as an object
             • newer_version("v2.10", "2.9") → true, version_compare(a, b) → -1 / 0 / 1
 
             Functions – numbers

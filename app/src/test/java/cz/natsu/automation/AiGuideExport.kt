@@ -309,7 +309,7 @@ class AiGuideExport {
         appendLine()
         appendLine(
             """
-            - Text: `"Hello\n"` (`\n` new line, `\"` quote, `\\` backslash), numbers bare: `5`, `2.5`.
+            - Text: `"Hello\n"` (`\n` new line, `\"` quote, `\\` backslash; other escapes like `\d` stay as written, ready for a regex), numbers bare: `5`, `2.5`.
             - Join with `&`: `"Battery " & event("battery") & " %"`.
             - Built-in values: `input` (the started-with text), `trigger` (how it was started), `clipboard`, `date()`
               (current date and time).

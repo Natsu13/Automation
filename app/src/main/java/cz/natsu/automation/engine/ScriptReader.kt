@@ -39,7 +39,7 @@ object ScriptWords {
         "len", "upper", "lower", "trim", "contains", "starts", "ends", "substr", "str", "num", "int",
         "round", "floor", "ceil", "abs", "sqrt", "min", "max", "sum", "avg", "calc", "range", "keys",
         "values", "push", "tojson", "iif", "now", "event", "secret", "block", "exact", "matches",
-        "newer_version", "version_compare",
+        "newer_version", "version_compare", "groups", "match_all", "replace_regex", "url",
     )
 
     /** Blocks named like a built-in function of the language: reached through block("type", …). */

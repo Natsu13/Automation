@@ -2069,6 +2069,8 @@ object English {
             "%s: \"%s\" is not a number",
         "%s: chybí čísla" to
             "%s: numbers are missing",
+        "%s: neplatná náhrada (skupina se píše \$1)" to
+            "%s: invalid replacement (a group is written \$1)",
         "%s: druhé číslo je menší než první" to
             "%s: the second number is less than the first",
         "%s: hodnota není objekt" to

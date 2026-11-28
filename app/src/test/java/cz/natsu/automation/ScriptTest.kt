@@ -691,6 +691,23 @@ class ScriptTest {
     }
 
     @Test
+    fun regexAndUrlFunctions() {
+        // Unknown escapes stay, so a regex gets its backslash; known ones still work.
+        assertEquals("true", eval("matches(\"a.b\", \"^a\\.b$\") zaroven not matches(\"axb\", \"^a\\.b$\")"))
+        assertEquals("12", eval("match(\"id 12\", \"\\d+\")"))
+        assertEquals("a\"b\\c", eval("\"a\\\"b\\\\c\""))
+        assertEquals("[\"https\",\"example.com\"]", eval("tojson(groups(\"https://example.com/x\", \"^(\\w+)://([^/]+)\"))"))
+        assertEquals("[]", eval("tojson(groups(\"abc\", \"\\d\"))"))
+        assertEquals("[\"1\",\"22\",\"333\"]", eval("tojson(match_all(\"a1 b22 c333\", \"\\d+\"))"))
+        assertEquals("x-1-y", eval("replace_regex(\"x 1 y\", \"\\s+\", \"-\")"))
+        assertEquals("2026-11-28", eval("replace_regex(\"28.11.2026\", \"(\\d+)\\.(\\d+)\\.(\\d+)\", \"\$3-\$2-\$1\")"))
+        val parsed = eval("u = url(\"HTTPS://user@Example.com:8080/a/b?q=hello+world&tag=1&tag=2&e#top\")\n" +
+            "return u.scheme & \"|\" & u.host & \"|\" & u.port & \"|\" & u.path & \"|\" & u.query.q & \"|\" & tojson(u.query.tag) & \"|\" & u.query.e & \"|\" & u.hash")
+        assertEquals("https|example.com|8080|/a/b|hello world|[\"1\",\"2\"]||top", parsed)
+        assertEquals("|/rel/path|", eval("u = url(\"/rel/path\")\nreturn u.host & \"|\" & u.path & \"|\" & u.port"))
+    }
+
+    @Test
     fun waitUntilAndComment() {
         val wait = block(
             "wait_until", null,
